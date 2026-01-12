@@ -56,11 +56,9 @@ def create_user(
     db: Session = Depends(get_db),
     # current_user: User = Depends(get_current_user),
 ):
-    existing_user = db.execute(
+    if _ := db.execute(
         select(UserModel).where(UserModel.username == user.username)
-    ).scalar_one_or_none()
-
-    if existing_user:
+    ).scalar_one_or_none():
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST, detail="Username already exists"
         )
