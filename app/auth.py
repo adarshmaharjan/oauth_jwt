@@ -1,8 +1,9 @@
 from datetime import datetime, timedelta, timezone
 
-from config import settings
 from fastapi import HTTPException, status
 from jose import JWTError, jwt
+
+from app.config import settings
 
 SECRET_KEY = settings.SECRET_KEY
 ALGORITHM = settings.ALGORITHM

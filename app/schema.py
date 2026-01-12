@@ -15,6 +15,10 @@ class User(BaseModel):
     email: str | None = None
     hashed_password: str
 
+    model_config = {
+        "from_attributes": True,
+    }
+
 
 class UserInDB(User):
     username: str
