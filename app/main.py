@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
@@ -5,14 +7,23 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.auth import create_access_token
-from app.database import get_db
+from app.database import get_db, initialize_database
 from app.dependencies import get_current_user
 from app.schema import User
 from app.users import UserModel, authenticate_user, get_password_hash
 
 load_dotenv()
 
-app = FastAPI()
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup code can go here
+    initialize_database()
+    yield
+    # Shutdown code can go here
+
+
+app = FastAPI(lifespan=lifespan)
 
 
 @app.post("/token")
@@ -31,7 +42,7 @@ def login_for_access_token(
 
     access_token = create_access_token(data={"sub": user.username})
 
-    return access_token
+    return {"access_token": access_token, "token_type": "bearer"}
 
 
 @app.get("/user/me")
@@ -43,7 +54,7 @@ def read_user_me(current_user: User = Depends(get_current_user)):
 def create_user(
     user: User,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    # current_user: User = Depends(get_current_user),
 ):
     existing_user = db.execute(
         select(UserModel).where(UserModel.username == user.username)
